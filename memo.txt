@@ -1,0 +1,151 @@
+<?php
+session_start();
+include "koneksi.php";
+
+$id = $_SESSION['id_user'];
+
+$category = mysqli_query($koneksi, "SELECT * FROM category");
+
+
+$conditions = [];
+$conditions[] = "t.id_user = '$id'";
+
+if (isset($_GET['category']) && $_GET['category'] != "") {
+    $id_category = $_GET['category'];
+    $conditions[] = "t.id_category = '$id_category'";
+}
+
+if (isset($_GET['favorite']) && $_GET['favorite'] !== "") {
+    $favorite = $_GET['favorite'];
+    $conditions[] = "t.favorite = '$favorite'";
+}
+
+if (isset($_GET['status']) && $_GET['status'] != "") {
+    $status = $_GET['status'];
+    $conditions[] = "t.status = '$status'";
+}
+
+$where = implode(" AND ", $conditions);
+
+
+$query = mysqli_query($koneksi, "
+    SELECT t.*, c.category, u.id_user, u.username
+    FROM todo t
+    JOIN category c ON t.id_category = c.id_category
+    JOIN users u ON t.id_user = u.id_user
+    WHERE $where
+    ORDER BY t.favorite DESC
+");
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List</title>
+    <link rel="stylesheet" href="style/index.css">
+</head>
+<body>
+
+<?php include "navbar.php"; ?>
+
+<br>
+
+
+<form action="" method="get">
+    <!-- Kategori -->
+    <select name="category" onchange="this.form.submit()">
+        <option value="">Semua Kategori</option>
+        <?php while ($x = mysqli_fetch_assoc($category)) : ?>
+            <option value="<?= $x['id_category']; ?>"
+                <?= (isset($_GET['category']) && $_GET['category'] == $x['id_category']) ? 'selected' : ''; ?>>
+                <?= $x['category']; ?>
+            </option>
+        <?php endwhile; ?>
+    </select>
+
+    <!-- Favorite -->
+    <select name="favorite" onchange="this.form.submit()">
+        <option value="">Semua</option>
+        <option value="1" <?= (isset($_GET['favorite']) && $_GET['favorite'] === '1') ? 'selected' : ''; ?>>
+            Favorite
+        </option>
+        <option value="0" <?= (isset($_GET['favorite']) && $_GET['favorite'] === '0') ? 'selected' : ''; ?>>
+            Non Favorite
+        </option>
+    </select>
+
+    <!-- Status -->
+    <select name="status" onchange="this.form.submit()">
+        <option value="">Semua Status</option>
+        <option value="pending" <?= (isset($_GET['status']) && $_GET['status'] === 'pending') ? 'selected' : ''; ?>>
+            Pending
+        </option>
+        <option value="done" <?= (isset($_GET['status']) && $_GET['status'] === 'done') ? 'selected' : ''; ?>>
+            Done
+        </option>
+    </select>
+</form>
+
+<br>
+
+<a href="tambah.php">
+    <button class="tambah">Tambah Data +</button>
+</a>
+
+<div class="container">
+
+<?php if ($query && mysqli_num_rows($query) > 0) : ?>
+    <?php while ($todo = mysqli_fetch_assoc($query)) : ?>
+
+        <?php if ($todo['favorite'] == 1) : ?>
+            <div class="<?= $todo['status']; ?>favorit">
+                <h2><?= $todo['title']; ?></h2>
+                <p><?= $todo['description']; ?></p>
+                <p>Kategori : <?= $todo['category']; ?></p>
+                <p>Status : <?= $todo['status']; ?></p>
+
+                <div class="btn-action">
+                    <a href="hapus.php?id_todo=<?= $todo['id_todo']; ?>">
+                        <button class="hapus">Hapus</button>
+                    </a>
+                    <a href="edit.php?id_todo=<?= $todo['id_todo']; ?>">
+                        <button class="edit">Edit</button>
+                    </a>
+                    <a href="fav-hapus.php?id_todo=<?= $todo['id_todo']; ?>">
+                        <button class="fav-hapus">❤</button>
+                    </a>
+                </div>
+            </div>
+        <?php else : ?>
+            <div class="<?= $todo['status']; ?>">
+                <h2><?= $todo['title']; ?></h2>
+                <p><?= $todo['description']; ?></p>
+                <p>Kategori : <?= $todo['category']; ?></p>
+                <p>Status : <?= $todo['status']; ?></p>
+
+                <div class="btn-action">
+                    <a href="hapus.php?id_todo=<?= $todo['id_todo']; ?>">
+                        <button class="hapus">Hapus</button>
+                    </a>
+                    <a href="edit.php?id_todo=<?= $todo['id_todo']; ?>">
+                        <button class="edit">Edit</button>
+                    </a>
+                    <a href="fav.php?id_todo=<?= $todo['id_todo']; ?>">
+                        <button class="fav">❤</button>
+                    </a>
+                </div>
+            </div>
+        <?php endif; ?>
+
+    <?php endwhile; ?>
+<?php else : ?>
+    <p>Belum Ada Daftar</p>
+<?php endif; ?>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,36 @@
+body{
+    margin: 0;
+    padding: 0;
+    font-family: sans-serif;
+    background-color: #cacaca;
+}
+
+.card{
+    background-color: rgb(255, 255, 255);
+    padding: 40px;
+    width: 400px;
+    color: rgb(0, 0, 0);
+    font-weight: bold;
+    font-size: 12px;
+    margin-left: 440px;
+    margin-top: 40px;
+    border-radius: 10px;
+}
+
+.nick{
+    position: relative;
+    bottom: 10px;
+}
+
+button{
+    width: 405px;
+    padding: 10px;
+    background-color: rgb(40, 97, 255);
+    border: none;
+    border-radius: 7px;
+    color: #ffffff;
+}
+
+.btn{
+    background-color: rgb(255, 51, 51);
+}
